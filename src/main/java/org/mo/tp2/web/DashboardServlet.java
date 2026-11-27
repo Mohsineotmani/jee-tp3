@@ -7,8 +7,13 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import org.mo.tp2.dao.FabriqueConnexion;
 
 import java.io.IOException;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 
 @WebServlet("/dashboard")
 public class DashboardServlet extends HttpServlet {
@@ -28,6 +33,17 @@ public class DashboardServlet extends HttpServlet {
 
         req.getRequestDispatcher("/WEB-INF/views/dashboard.jsp").forward(req,resp);*/
 
+        String sql = "SELECT id, nom, prix FROM produit ORDER BY nom";
+        try (Connection conn = FabriqueConnexion.getConnexion();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            while (rs.next()) {
+                System.out.printf("%d %-12s %8.2f%n", rs.getInt("id"),
+                        rs.getString("nom"), rs.getBigDecimal("prix"));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
 
         // TODO 1 : récupérer "user" dans la session (sans créer de session)
 

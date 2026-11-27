@@ -22,6 +22,31 @@
     <% session.removeAttribute("flash"); %>
 </c:if>
 
+<!-- Message flash (erreur) -->
+<c:if test="${not empty sessionScope.flashErreur}">
+    <p style="color:red"><c:out value="${sessionScope.flashErreur}"/></p>
+    <% session.removeAttribute("flashErreur"); %>
+</c:if>
+
+<!-- Recherche + tri -->
+<form action="${ctx}/produits" method="get">
+
+    <input type="text" name="q"
+           value="<c:out value='${param.q}'/>"
+           placeholder="Rechercher un produit">
+
+    <select name="tri">
+        <option value="nom"       ${param.tri == 'nom'       ? 'selected' : ''}>Nom</option>
+        <option value="prix"      ${param.tri == 'prix'      ? 'selected' : ''}>Prix croissant</option>
+        <option value="prix_desc" ${param.tri == 'prix_desc' ? 'selected' : ''}>Prix décroissant</option>
+        <option value="stock"     ${param.tri == 'stock'     ? 'selected' : ''}>Stock</option>
+    </select>
+
+    <button type="submit">Rechercher</button>
+</form>
+
+
+
 
 <a href="${pageContext.request.contextPath}/produits?action=new">
     Ajouter un produit
@@ -40,6 +65,7 @@
         <th>Prix</th>
         <th>Stock</th>
         <th>Actions</th>
+        <th>Vente</th>
     </tr>
 
     <c:forEach var="p" items="${produits}">
@@ -86,6 +112,24 @@
 
                 </form>
 
+            </td>
+<%--            vendre --%>
+            <td>
+                <form action="${pageContext.request.contextPath}/ventes"
+                      method="post">
+
+                    <input type="hidden"
+                           name="produitId"
+                           value="${p.id}">
+
+                    <input type="number"
+                           name="quantite"
+                           min="1"
+                           max="${p.stock}"
+                           required>
+
+                    <button type="submit">Vendre</button>
+                </form>
             </td>
         </tr>
 

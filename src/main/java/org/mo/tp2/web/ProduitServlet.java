@@ -4,8 +4,10 @@ package  org.mo.tp2.web ;
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
 import jakarta.servlet.annotation.*;
+import org.mo.tp2.exception.ContrainteException;
+import org.mo.tp2.exception.DonneesException;
 import org.mo.tp2.model.Produit;
-import org.mo.tp2.model.ProduitDAO;
+import org.mo.tp2.dao.ProduitDao;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -14,11 +16,11 @@ import java.util.*;
 @WebServlet("/produits")
 public class ProduitServlet extends HttpServlet {
 
-    private ProduitDAO dao;
+    private ProduitDao dao;
 
     @Override
     public void init() {
-        dao = (ProduitDAO) getServletContext()
+        dao = (ProduitDao) getServletContext()
                 .getAttribute("produitDAO");
     }
 
@@ -33,7 +35,29 @@ public class ProduitServlet extends HttpServlet {
         // Liste des produits
         if (action == null) {
 
-            req.setAttribute("produits", dao.findAll());
+            String motCle = req.getParameter("q");
+            String tri = req.getParameter("tri");
+
+            List<Produit> liste = new ArrayList<>(dao.trouverTous());
+
+            // Filtre par nom
+            if (motCle != null && !motCle.isBlank()) {
+                String q = motCle.toLowerCase();
+                liste.removeIf(p -> p.getNom() == null
+                        || !p.getNom().toLowerCase().contains(q));
+            }
+
+            // Tri
+            if (tri == null) tri = "nom";
+            switch (tri) {
+                case "prix"      -> liste.sort(Comparator.comparing(Produit::getPrix));
+                case "prix_desc" -> liste.sort(Comparator.comparing(Produit::getPrix).reversed());
+                case "stock"     -> liste.sort(Comparator.comparingInt(Produit::getStock));
+                default          -> liste.sort(Comparator.comparing(
+                        Produit::getNom, String.CASE_INSENSITIVE_ORDER));
+            }
+
+            req.setAttribute("produits", liste);
 
             req.getRequestDispatcher(
                     "/WEB-INF/views/produits/list.jsp"
@@ -56,9 +80,9 @@ public class ProduitServlet extends HttpServlet {
         else if (action.equals("edit")) {
 
             try {
-                Long id = Long.parseLong(req.getParameter("id"));
+                long id = Long.parseLong(req.getParameter("id"));
 
-                Produit p = dao.findById(id);
+                Produit p = dao.trouverParId(id).orElse(null);
 
                 if (p == null) {
                     resp.sendError(404);
@@ -93,13 +117,22 @@ public class ProduitServlet extends HttpServlet {
         // Supprimer
         if ("delete".equals(action)) {
 
-            Long id = Long.parseLong(req.getParameter("id"));
+            try {
+                long id = Long.parseLong(req.getParameter("id"));
+                dao.supprimer(id);
+                req.getSession().setAttribute("flash", "Produit supprimé avec succès.");
 
-            dao.delete(id);
+            } catch (NumberFormatException e) {
+                req.getSession().setAttribute("flashErreur", "Identifiant invalide.");
 
-            req.getSession().setAttribute(
-                    "flash", "Produit supprimé avec succès."
-            );
+            } catch (ContrainteException e) {
+                // produit déjà vendu -> message métier de la DAO
+                req.getSession().setAttribute("flashErreur", e.getMessage());
+
+            } catch (DonneesException e) {
+                e.printStackTrace();   // ou un logger
+                req.getSession().setAttribute("flashErreur", "Erreur technique lors de la suppression.");
+            }
 
             resp.sendRedirect(req.getContextPath() + "/produits");
             return;
@@ -184,7 +217,7 @@ public class ProduitServlet extends HttpServlet {
         }
 
         // Enregistrer le produit
-        dao.save(p);
+        dao.creer(p);
 
         req.getSession().setAttribute(
                 "flash", "Produit enregistré avec succès."
