@@ -9,8 +9,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class ProduitDAO {
-    private final Map<Long, Produit> produits = new ConcurrentHashMap<>();
-    private final AtomicLong sequence = new AtomicLong(0);
+        private final Map<Long, Produit> produits = new ConcurrentHashMap<>();
+        private final AtomicLong sequence = new AtomicLong(0);
 
     public ProduitDAO() {
         save(new Produit(null, "Laptop", "Dell XPS 13", new BigDecimal("9500.00"), 5));

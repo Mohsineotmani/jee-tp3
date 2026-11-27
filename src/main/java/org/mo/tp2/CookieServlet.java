@@ -19,7 +19,7 @@ public class CookieServlet extends HttpServlet {
 
         if ("set".equals(action)) {
             Cookie cookie = new Cookie("theme", "dark");
-            cookie.setMaxAge(30 * 24 * 60 * 60); // 30 jours
+            cookie.setMaxAge( 60); // 30 jours
             cookie.setPath("/");
             resp.addCookie(cookie);
         }
@@ -29,7 +29,7 @@ public class CookieServlet extends HttpServlet {
         Cookie[] cookies = req.getCookies();
         if (cookies != null) {
             for (Cookie c : cookies) {
-                resp.getWriter().println(c.getName() + ": " + c.getValue());
+                resp.getWriter().println("\n "  + c.getName() + ": " + c.getValue());
             }
         }
     }

@@ -1,58 +1,68 @@
-<%--
-  Created by IntelliJ IDEA.
-  User: Otmani
-  Date: 10/11/2026
-  Time: 15:25
-  To change this template use File | Settings | File Templates.
---%>
-
-
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page contentType="text/html; charset=UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
-<c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<c:set var="titre" value="${empty produit.id ? 'Nouveau produit' : 'Modifier le produit'}"/>
-<!DOCTYPE html>
+
 <html>
 <head>
-    <meta charset="UTF-8">
-    <title>${titre}</title>
-    <jsp:include page="/WEB-INF/views/header.jsp"/>
+    <title>Formulaire produit</title>
 </head>
-<body class="${bodyClass}">
-<h1>${titre}</h1>
+<body>
 
-<form method="post" action="${ctx}/produits">
-    <%-- id cache : uniquement en modification --%>
+<c:choose>
+    <c:when test="${empty produit.id}">
+        <h1>Nouveau produit</h1>
+    </c:when>
+    <c:otherwise>
+        <h1>Modifier le produit</h1>
+    </c:otherwise>
+</c:choose>
+
+<form action="${pageContext.request.contextPath}/produits"
+      method="post">
+
     <c:if test="${not empty produit.id}">
         <input type="hidden" name="id" value="${produit.id}">
     </c:if>
 
-    <label>Nom
-        <input type="text" name="nom" value="${fn:escapeXml(produit.nom)}">
-    </label>
-    <c:if test="${not empty erreurs.nom}"><span class="erreur"><c:out value="${erreurs.nom}"/></span></c:if>
+    Nom :
+    <input type="text" name="nom"
+           value="<c:out value='${produit.nom}'/>">
 
-    <label>Description
-        <textarea name="description" rows="3" cols="40"><c:out value="${produit.description}"/></textarea>
-    </label>
-    <c:if test="${not empty erreurs.description}"><span class="erreur"><c:out
-            value="${erreurs.description}"/></span></c:if>
+    <p style="color:red">${erreurs.nom}</p>
 
-    <label>Prix (MAD)
-        <input type="text" name="prix" value="${fn:escapeXml(empty prixSaisi ? produit.prix : prixSaisi)}">
-    </label>
-    <c:if test="${not empty erreurs.prix}"><span class="erreur"><c:out value="${erreurs.prix}"/></span></c:if>
+    <br>
 
-    <label>Stock
-        <input type="text" name="stock" value="${fn:escapeXml(empty stockSaisi ? produit.stock : stockSaisi)}">
-    </label>
-    <c:if test="${not empty erreurs.stock}"><span class="erreur"><c:out value="${erreurs.stock}"/></span></c:if>
+    Description :
+    <textarea name="description"><c:out value="${produit.description}"/></textarea>
 
-    <p>
-        <button type="submit">Enregistrer</button>
-        <a href="${ctx}/produits">Annuler</a>
-    </p>
+    <p style="color:red">${erreurs.description}</p>
+
+    <br>
+
+    Prix :
+    <input type="number" step="0.01" name="prix"
+           value="${produit.prix}">
+
+    <p style="color:red">${erreurs.prix}</p>
+
+    <br>
+
+    Stock :
+    <input type="number" name="stock"
+           value="${produit.stock}">
+
+    <p style="color:red">${erreurs.stock}</p>
+
+    <br>
+
+    <button type="submit">Enregistrer</button>
+
 </form>
+
+<br>
+
+<a href="${pageContext.request.contextPath}/produits">
+    Retour
+</a>
+
 </body>
 </html>

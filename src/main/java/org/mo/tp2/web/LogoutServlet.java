@@ -17,6 +17,7 @@ public class LogoutServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         HttpSession session = req.getSession(false);
+//        false : ne crée pas de session : elle renvoie la session existante si elle existe, sinon null.
         if (session != null) {
             session.invalidate();
         }

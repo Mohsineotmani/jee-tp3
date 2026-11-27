@@ -23,21 +23,23 @@ public class LoginServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
-            throws IOException {
+            throws IOException  , ServletException {
         String username = req.getParameter("username");
         String password = req.getParameter("password");
 
         // Vérifier (exemple simplifié)
         System.out.println( "username: " + username );
         System.out.println( "password: " + password );
-        if ("admin".equals(username) && "password".equals(password)) {
+        if ("a".equals(username) && "a".equals(password)) {
             HttpSession session = req.getSession();
             session.setAttribute("user", username);
             session.setMaxInactiveInterval(30 * 60); // 30 min
             resp.sendRedirect("/tp2/dashboard");
         } else {
-            resp.sendRedirect("/tp2/login?erreur=1");
-//            resp.sendRedirect("/tp2/dashboard");
+            //conservé le nom si la connection echoué
+            req.setAttribute("username", username);
+            req.getRequestDispatcher("/WEB-INF/views/login.jsp?erreur=1").forward(req, resp);
+//            resp.sendRedirect("/tp2/login");
         }
     }
 }

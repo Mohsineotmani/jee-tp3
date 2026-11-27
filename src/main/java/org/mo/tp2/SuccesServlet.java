@@ -17,7 +17,7 @@ public class SuccesServlet extends HttpServlet {
         String utilisateur = (String) session.getAttribute("utilisateur");
 
         if (utilisateur == null) {
-            resp.sendRedirect("/inscription");
+            resp.sendRedirect("inscription");
             return;
         }
 

@@ -29,7 +29,9 @@ public class InscriptionServlet  extends HttpServlet {
             throws IOException {
         req.setCharacterEncoding("UTF-8");
 
-        String nom = req.getParameter("nom");String email = req.getParameter("email");
+        String nom = req.getParameter("nom");
+
+        String email = req.getParameter("email");
         String ageStr = req.getParameter("age");
 
         // Validation

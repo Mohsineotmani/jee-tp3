@@ -1,0 +1,24 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: boutique-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: boutique
+      MYSQL_USER: boutique
+      MYSQL_PASSWORD: boutique
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql                                   # données conservées
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql   # script de création
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot_admin_123"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db_data:

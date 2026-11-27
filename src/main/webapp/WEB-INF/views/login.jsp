@@ -19,13 +19,26 @@
 <body class="${bodyClass}">
 <h1>Connexion</h1>
 
-<c:if test="${not empty erreur}">
+<%--<c:if test="${not empty erreur}"> &lt;%&ndash; attribut &ndash;%&gt;
     <p class="erreur"><c:out value="${erreur}"/></p>
-</c:if>
+</c:if>--%>
+
+<c:choose>
+    <c:when test="${param.erreur eq '1'}">
+        <p class="erreur">Email ou mot de passe incorrect</p>
+    </c:when>
+    <c:otherwise>
+        <%-- no error: display nothing --%>
+    </c:otherwise>
+</c:choose>
+
+
+<%--<h1> username :  ${username} </h1>--%>
+
 
 <form method="post" action="${ctx}/login">
     <label>Login
-        <input type="text" name="username" value="${fn:escapeXml(login)}" required>
+        <input type="text" name="username" value="<c:out value='${username}'/>" required>
     </label>
     <label>Mot de passe
         <input type="password" name="password" required>
